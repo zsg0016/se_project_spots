@@ -51,6 +51,7 @@
 @media screen and (max-width: 768px) {
   .preview {
     padding: 0 16px;
+    flex-direction: column;
   }
 
   .preview__caption {
@@ -62,6 +63,16 @@
   }
 
   .preview__close-btn {
-    margin-left: auto;
+    left: 90%;
+    top: -10%;
+    margin-left: 0;
+  }
+}
+
+@media screen and (max-width: 400px) {
+  .preview__close-btn {
+    left: 85%;
+    top: -18%;
+    margin-left: 0;
   }
 }

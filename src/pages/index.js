@@ -117,7 +117,9 @@ function handleAvatarSubmit(event) {
       closeModal(editAvatarModel);
     })
     .catch((error) => console.error(error))
-    .finally(renderLoading(false, editAvatarSubmitBtn));
+    .finally(() => {
+      renderLoading(false, editAvatarSubmitBtn);
+    });
 }
 
 editAvatarForm.addEventListener("submit", handleAvatarSubmit);
@@ -128,11 +130,13 @@ function setDeleteConfirmation(id, cardElement) {
     evt.preventDefault();
     api
       .deleteCard(id)
-      .then((res) => {
+      .then(() => {
         cardElement.remove();
         console.log("Card Successfully Deleted");
-        renderLoading(false, deletePostModalConfirmBtn);
         closeModal(deletePostModal);
+      })
+      .finally(() => {
+        renderLoading(false, deletePostModalConfirmBtn);
       })
       .catch((error) => console.error(error));
     deletePostModalConfirmBtn.removeEventListener("click", handleDeletePost);
@@ -168,7 +172,7 @@ function getCardElement(data) {
     if (isLiked) {
       api
         .addLike(data._id, isLiked)
-        .then((res) => {
+        .then(() => {
           console.log("Card Successfully Liked");
           evt.target.classList.toggle("card__like-clicked");
         })
@@ -176,7 +180,7 @@ function getCardElement(data) {
     } else {
       api
         .removeLike(data._id)
-        .then((res) => {
+        .then(() => {
           console.log("Card un-Liked");
           evt.target.classList.toggle("card__like-clicked");
         })
@@ -199,11 +203,6 @@ function handleKeyPress(event) {
   }
 }
 
-function disableButton(buttonElement, config) {
-  buttonElement.classList.add(config.inactiveButtonClass);
-  buttonElement.disabled = true;
-}
-
 function openModal(modal) {
   modal.classList.add("modal_is-opened");
   document.addEventListener("keydown", handleKeyPress);
@@ -215,10 +214,8 @@ function closeModal(modal) {
 }
 
 editProfileBtn.addEventListener("click", function () {
-  const nameField = editProfileForm.querySelector("#name");
-  nameField.value = profileCurrentName;
-  const descriptionField = editProfileForm.querySelector("#description");
-  descriptionField.value = profileCurrentDescription;
+  editProfileName.value = profileCurrentName;
+  editProfileDescription.value = profileCurrentDescription;
   resetValidation(editProfileForm);
   openModal(editProfileModal);
 });
@@ -238,8 +235,8 @@ newPostCloseBtn.addEventListener("click", function () {
 const profileModal = document.querySelector(".profile");
 const profileName = profileModal.querySelector(".profile__name");
 const profileDescription = profileModal.querySelector(".profile__description");
-const profileCurrentName = profileName.textContent;
-const profileCurrentDescription = profileDescription.textContent;
+let profileCurrentName = profileName.textContent;
+let profileCurrentDescription = profileDescription.textContent;
 
 const editProfileForm = document.forms["edit-profile-form"];
 const editProfileName = editProfileForm.querySelector("#name");
@@ -257,15 +254,17 @@ function handleProfileFormSubmit(event) {
     .then((result) => {
       console.log(result);
       renderLoading(false, editProfileSubmitBtn);
-      profileName.textContent = result.name;
-      profileDescription.textContent = result.about;
+      profileCurrentName = result.name;
+      profileCurrentDescription = result.about;
+      profileName.textContent = profileCurrentName;
+      profileDescription.textContent = profileCurrentDescription;
+      const inputList = Array.from(
+        editProfileForm.querySelectorAll(config.inputSelector)
+      );
+      toggleButtonState(inputList, editProfileSubmitBtn, config);
+      closeModal(editProfileModal);
     })
     .catch((error) => console.error(error));
-
-  //renderLoading(false, editProfileSubmitBtn);
-  closeModal(editProfileModal);
-  const submitBtn = editProfileModal.querySelector(".form__submit-btn");
-  disableButton(submitBtn, config);
 }
 
 //event listner for edit profile form
@@ -293,10 +292,13 @@ function handleAddCardSubmit(event) {
       cardList.prepend(newCard);
       renderLoading(false, newPostSubmitBtn);
 
-      closeModal(newPostModal);
       event.target.reset();
       const submitBtn = newPostModal.querySelector(".form__submit-btn");
-      disableButton(submitBtn, config);
+      const inputList = Array.from(
+        newPostForm.querySelectorAll(config.inputSelector)
+      );
+      toggleButtonState(inputList, newPostSubmitBtn, config);
+      closeModal(newPostModal);
     })
     .catch((error) => console.error(error));
 }
@@ -329,11 +331,14 @@ api
   .then((res) => {
     console.log("All requests finished!");
     const [userInfo, initialCards] = res;
-    profileName.textContent = userInfo.name;
-    profileDescription.textContent = userInfo.about;
+    profileCurrentName = userInfo.name;
+    profileCurrentDescription = userInfo.about;
 
-    editProfileName.value = profileName.textContent;
-    editProfileDescription.value = profileDescription.textContent;
+    profileName.textContent = profileCurrentName;
+    profileDescription.textContent = profileCurrentDescription;
+
+    editProfileName.value = profileCurrentName;
+    editProfileDescription.value = profileCurrentDescription;
 
     console.log(initialCards);
     console.log(userInfo);
