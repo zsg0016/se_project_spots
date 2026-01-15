@@ -7,6 +7,7 @@ import {
   checkInputValidity,
   setEventListeners,
   enableValidation,
+  clearEventListeners,
 } from "../scripts/validation.js";
 
 import Api from "../scripts/api.js";
@@ -43,7 +44,7 @@ const previewPostCloseBtn = previewPostModal.querySelector(
 );
 
 const deletePostModal = document.querySelector("#delete-post-modal");
-const deletePostModalConfirmBtn =
+let deletePostModalConfirmBtn =
   deletePostModal.querySelector(".form__delete-btn");
 const deletePostModalCloseBtn =
   deletePostModal.querySelector(".form__close-btn");
@@ -92,11 +93,7 @@ editAvatarCloseBtn.addEventListener("click", function (evt) {
 });
 
 deletePostModalCloseBtn.addEventListener("click", function (evt) {
-  closeModal(deletePostModal);
-});
-
-deletePostModalCancelBtn.addEventListener("click", function (evt) {
-  evt.preventDefault();
+  deletePostModalConfirmBtn = clearEventListeners(deletePostModalConfirmBtn);
   closeModal(deletePostModal);
 });
 
@@ -141,6 +138,12 @@ function setDeleteConfirmation(id, cardElement) {
       .catch((error) => console.error(error));
     deletePostModalConfirmBtn.removeEventListener("click", handleDeletePost);
   };
+  deletePostModalCancelBtn.addEventListener("click", function (evt) {
+    evt.preventDefault();
+    deletePostModalConfirmBtn.removeEventListener("click", handleDeletePost);
+    closeModal(deletePostModal);
+  });
+
   deletePostModalConfirmBtn.addEventListener("click", handleDeletePost);
 }
 
@@ -199,6 +202,7 @@ function getCardElement(data) {
 function handleKeyPress(event) {
   if (event.key === "Escape") {
     const modalElement = document.querySelector(".modal_is-opened");
+    deletePostModalConfirmBtn = clearEventListeners(deletePostModalConfirmBtn);
     closeModal(modalElement);
   }
 }
@@ -253,7 +257,6 @@ function handleProfileFormSubmit(event) {
     })
     .then((result) => {
       console.log(result);
-      renderLoading(false, editProfileSubmitBtn);
       profileCurrentName = result.name;
       profileCurrentDescription = result.about;
       profileName.textContent = profileCurrentName;
@@ -263,6 +266,9 @@ function handleProfileFormSubmit(event) {
       );
       toggleButtonState(inputList, editProfileSubmitBtn, config);
       closeModal(editProfileModal);
+    })
+    .finally(() => {
+      renderLoading(false, editProfileSubmitBtn);
     })
     .catch((error) => console.error(error));
 }
@@ -290,15 +296,15 @@ function handleAddCardSubmit(event) {
       console.log(result);
       const newCard = getCardElement(result);
       cardList.prepend(newCard);
-      renderLoading(false, newPostSubmitBtn);
-
       event.target.reset();
-      const submitBtn = newPostModal.querySelector(".form__submit-btn");
       const inputList = Array.from(
         newPostForm.querySelectorAll(config.inputSelector)
       );
       toggleButtonState(inputList, newPostSubmitBtn, config);
       closeModal(newPostModal);
+    })
+    .finally(() => {
+      renderLoading(false, newPostSubmitBtn);
     })
     .catch((error) => console.error(error));
 }
@@ -360,6 +366,9 @@ modalList.forEach((modalElement) => {
   const modalContainer = modalElement.querySelector(".modal__container");
   modalElement.addEventListener("click", function (event) {
     if (!modalContainer.contains(event.target)) {
+      deletePostModalConfirmBtn = clearEventListeners(
+        deletePostModalConfirmBtn
+      );
       closeModal(modalElement);
     }
   });

@@ -71,3 +71,9 @@ export function enableValidation(config) {
     setEventListeners(formElement, config);
   });
 }
+
+export function clearEventListeners(element) {
+  const emptyElement = element.cloneNode(true);
+  element.parentNode.replaceChild(emptyElement, element);
+  return emptyElement;
+}
