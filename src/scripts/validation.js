@@ -1,4 +1,4 @@
-const config = {
+export const config = {
   formSelector: ".form",
   inputSelector: ".form__input",
   submitButtonSelector: ".form__submit-btn",
@@ -7,7 +7,7 @@ const config = {
   errorClass: "form__error_visible",
 };
 
-const resetValidation = (formElement) => {
+export const resetValidation = (formElement) => {
   const inputErrorList = Array.from(
     formElement.querySelectorAll(".form__error-message")
   );
@@ -22,13 +22,13 @@ const resetValidation = (formElement) => {
   });
 };
 
-const hasInvalidInput = (inputList) => {
+export const hasInvalidInput = (inputList) => {
   return inputList.some((inputElement) => {
     return !inputElement.validity.valid;
   });
 };
 
-const toggleButtonState = (inputList, submitBtn, config) => {
+export const toggleButtonState = (inputList, submitBtn, config) => {
   if (hasInvalidInput(inputList)) {
     submitBtn.classList.add(config.inactiveButtonClass);
     submitBtn.disabled = true;
@@ -38,7 +38,7 @@ const toggleButtonState = (inputList, submitBtn, config) => {
   }
 };
 
-const checkInputValidity = (formElement, inputElement, config) => {
+export const checkInputValidity = (formElement, inputElement, config) => {
   const errorElement = formElement.querySelector(`.${inputElement.id}-error`);
   if (!inputElement.validity.valid) {
     errorElement.textContent = inputElement.validationMessage;
@@ -50,7 +50,7 @@ const checkInputValidity = (formElement, inputElement, config) => {
   }
 };
 
-const setEventListeners = (formElement, config) => {
+export const setEventListeners = (formElement, config) => {
   const submitBtn = formElement.querySelector(config.submitButtonSelector);
   submitBtn.classList.add(config.inactiveButtonClass);
   const inputList = Array.from(
@@ -65,11 +65,15 @@ const setEventListeners = (formElement, config) => {
   });
 };
 
-function enableValidation(config) {
+export function enableValidation(config) {
   const formList = document.querySelectorAll(config.formSelector);
   formList.forEach((formElement) => {
     setEventListeners(formElement, config);
   });
 }
 
-enableValidation(config);
+export function clearEventListeners(element) {
+  const emptyElement = element.cloneNode(true);
+  element.parentNode.replaceChild(emptyElement, element);
+  return emptyElement;
+}

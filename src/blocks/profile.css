@@ -9,12 +9,65 @@
   border-color: #21212166;
 }
 
+.profile__avatar-container {
+  position: relative;
+}
+
+.profile__edit-avatar {
+  position: absolute;
+  width: 112px;
+  height: 16px;
+  bottom: 32px;
+  left: 39px;
+  opacity: 0%;
+  cursor: pointer;
+}
+
+.profile__edit-avatar:hover {
+  opacity: 100%;
+}
+
+.profile__edit-avatar-smallscreen {
+  width: 17px;
+  height: 17px;
+  top: 56px;
+  left: 56px;
+  visibility: hidden;
+  position: absolute;
+}
+
+.profile__avatar-cover {
+  height: 190px;
+  width: 190px;
+  border-radius: 8px;
+  object-fit: cover;
+  position: absolute;
+  top: 0px;
+  cursor: pointer;
+  background-color: #212121;
+  opacity: 0%;
+  display: flex;
+}
+
+.profile__avatar-cover:hover {
+  opacity: 50%;
+}
+
+:has(.profile__avatar-cover:hover) .profile__edit-avatar {
+  opacity: 100%;
+}
+
+:has(.profile__edit-avatar:hover) .profile__avatar-cover {
+  opacity: 50%;
+}
+
 .profile__avatar {
   width: 190px;
   height: 190px;
   border-radius: 8px;
   margin-bottom: 20px;
   object-fit: cover;
+  cursor: pointer;
 }
 
 .profile__column {
@@ -140,5 +193,22 @@
 
   .profile__new-post-btn {
     width: 100%;
+  }
+
+  .profile__avatar-cover {
+    width: 23px;
+    height: 23px;
+    visibility: visible;
+    top: 52px;
+    left: 52px;
+    opacity: 50%;
+  }
+
+  .profile__edit-avatar {
+    opacity: 0%;
+  }
+
+  .profile__edit-avatar-smallscreen {
+    visibility: visible;
   }
 }

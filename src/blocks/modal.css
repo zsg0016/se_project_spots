@@ -20,4 +20,11 @@
 .modal__container {
   border-radius: 8px;
   max-width: max-content;
+  display: flex;
+}
+
+@media screen and (max-width: 320px) {
+  #delete-post-container.modal__container {
+    flex-direction: column-reverse;
+  }
 }
